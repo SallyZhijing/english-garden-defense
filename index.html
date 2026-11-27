@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7cc94a">
+  <title>英语花园保卫战 · 沪教版新版三年级上册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ==================== 首页 ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-scene" aria-hidden="true">
+        <div class="sun-badge"></div>
+        <div class="cloud cloud-a"></div>
+        <div class="cloud cloud-b"></div>
+        <div class="cloud cloud-c"></div>
+        <div class="home-hills"></div>
+        <div class="home-lawn"></div>
+        <div class="home-fence"></div>
+        <div class="home-characters" id="home-characters"></div>
+      </div>
+
+      <div class="home-inner">
+        <div class="home-topline">
+          <span class="pill pill-light">沪教版新版 · 三年级上册</span>
+          <button class="icon-btn icon-btn-light" id="btn-help-home" aria-label="玩法说明">❓</button>
+        </div>
+
+        <div class="hero">
+          <h1 class="logo">
+            <span>英语</span><span class="logo-accent">花园</span><span>保卫战</span>
+          </h1>
+          <p class="tagline">答对单词，发射豌豆！<br>守住花园，赶走捣蛋僵尸！</p>
+        </div>
+
+        <div class="home-actions">
+          <button id="btn-play" class="btn btn-primary btn-xl">🌱 开始闯关</button>
+          <button id="btn-map" class="btn btn-ghost btn-xl">🗺️ 花园地图</button>
+        </div>
+
+        <div class="home-stats" id="home-stats"></div>
+
+        <div class="home-nav">
+          <button class="nav-card" data-go="shop">
+            <span class="nav-emoji">🛒</span><span>植物商店</span>
+          </button>
+          <button class="nav-card" data-go="atlas">
+            <span class="nav-emoji">📖</span><span>单词图鉴</span>
+          </button>
+          <button class="nav-card" data-go="wrong">
+            <span class="nav-emoji">📕</span><span>错词本</span>
+          </button>
+          <button class="nav-card" id="btn-settings-home">
+            <span class="nav-emoji">⚙️</span><span>设置</span>
+          </button>
+        </div>
+
+        <p class="home-note">8 个单元 · 10 个自由关卡 · 每关覆盖全单元单词 / 短语 / 知识点</p>
+      </div>
+    </section>
+
+    <!-- ==================== 花园地图 ==================== -->
+    <section id="screen-map" class="screen sub-screen">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="返回首页">←</button>
+        <div class="topbar-center">
+          <h2>花园地图</h2>
+          <p>选择一个关卡开始保卫</p>
+        </div>
+        <span class="pill coin" id="map-coins">🪙 0</span>
+      </header>
+
+      <main class="page-main">
+        <div class="special-grid">
+          <button class="special-card daily" id="btn-daily">
+            <span class="special-emoji">📅</span>
+            <span class="special-title">每日挑战</span>
+            <span class="special-desc" id="daily-desc">双倍金币</span>
+          </button>
+          <button class="special-card review" id="btn-review">
+            <span class="special-emoji">📕</span>
+            <span class="special-title">错词特训</span>
+            <span class="special-desc" id="review-desc">0 个待巩固单词</span>
+          </button>
+        </div>
+
+        <button class="random-card" id="btn-random">
+          <span class="random-emoji">🎲</span>
+          <span class="random-text">
+            <b>全册随机挑战</b>
+            <small>8 个单元混合出题 · 15 题 · 金币 ×2</small>
+          </span>
+          <span class="random-go">开始 →</span>
+        </button>
+
+        <div class="map-path" id="level-list"></div>
+
+        <div class="map-legend">
+          <span>⭐ 每关最高三星</span>
+          <span>🔤 单词 · 🧩 短语 · 💡 知识点（已练 / 总数，✔ 为全覆盖）</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== 游戏 ==================== -->
+    <section id="screen-game" class="screen">
+      <header class="game-hud">
+        <button class="icon-btn" id="btn-quit" aria-label="退出本关">←</button>
+        <div class="hud-center">
+          <div class="hud-title" id="hud-title">Unit 1</div>
+          <div class="hud-sub">
+            <span id="hud-progress-text">第 1 / 12 题</span>
+            <span id="hud-combo" class="combo-badge hidden">🔥 连击 ×2</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hearts" id="hud-hearts" aria-label="爱心"></div>
+          <div class="coin-pill">🪙 <b id="hud-coins">0</b></div>
+        </div>
+      </header>
+
+      <div class="arena" id="arena">
+        <div class="arena-sky" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="hill hill-1"></div>
+          <div class="hill hill-2"></div>
+        </div>
+        <div class="lawn" aria-hidden="true">
+          <div class="house">
+            <div class="house-chimney"></div>
+            <div class="house-roof"></div>
+            <div class="house-body">
+              <div class="house-window"></div>
+              <div class="house-door"></div>
+            </div>
+          </div>
+          <div class="plants-layer" id="plants-layer"></div>
+          <div class="zombies-layer" id="zombies-layer"></div>
+          <div class="projectiles-layer" id="projectiles-layer"></div>
+          <div class="fx-layer" id="fx-layer"></div>
+        </div>
+        <div class="arena-buffs" id="arena-buffs"></div>
+        <div class="level-banner" id="level-banner"></div>
+      </div>
+
+      <div class="quiz" id="quiz">
+        <div class="quiz-top">
+          <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+          <button class="speak-btn" id="btn-speak" aria-label="再听一遍">🔊</button>
+          <button class="hint-btn hidden" id="btn-hint">🍀 提示</button>
+        </div>
+        <div class="question-area" id="question-area"></div>
+        <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 结算 ==================== -->
+    <section id="screen-result" class="screen">
+      <div class="result-wrap">
+        <div class="result-card">
+          <div class="result-emoji" id="result-emoji">🏆</div>
+          <div class="result-stars" id="result-stars"></div>
+          <h2 id="result-title">花园守住啦！</h2>
+          <p id="result-sub"></p>
+          <div class="result-stats" id="result-stats"></div>
+          <div class="result-review" id="result-review"></div>
+          <div class="result-actions" id="result-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 商店 ==================== -->
+    <section id="screen-shop" class="screen sub-screen">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="返回首页">←</button>
+        <div class="topbar-center">
+          <h2>植物商店</h2>
+          <p>用金币解锁植物伙伴</p>
+        </div>
+        <span class="pill coin" id="shop-coins">🪙 0</span>
+      </header>
+      <main class="page-main">
+        <div class="shop-grid" id="shop-grid"></div>
+        <p class="page-note">买下的植物会自动上场助战，能力永久生效，可以同时拥有全部植物。</p>
+      </main>
+    </section>
+
+    <!-- ==================== 单词图鉴 ==================== -->
+    <section id="screen-atlas" class="screen sub-screen">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="返回首页">←</button>
+        <div class="topbar-center">
+          <h2>单词图鉴</h2>
+          <p>点击任意内容即可听发音</p>
+        </div>
+        <span class="pill" id="atlas-pill">📖 8 单元</span>
+      </header>
+      <main class="page-main">
+        <div class="atlas-summary" id="atlas-summary"></div>
+        <div id="atlas-units"></div>
+        <p class="page-note">每个单元顶部的彩色条显示单词 / 短语 / 知识点的已练覆盖；条目后面的“★ 已掌握”表示答对 2 次以上。</p>
+      </main>
+    </section>
+
+    <!-- ==================== 错词本 ==================== -->
+    <section id="screen-wrong" class="screen sub-screen">
+      <header class="topbar">
+        <button class="icon-btn" data-go="map" aria-label="返回地图">←</button>
+        <div class="topbar-center">
+          <h2>错词本</h2>
+          <p>答错的单词都收在这里</p>
+        </div>
+        <span class="pill" id="wrong-pill">📕 0</span>
+      </header>
+      <main class="page-main">
+        <div class="wrong-hero" id="wrong-summary"></div>
+        <div id="wrong-list"></div>
+      </main>
+    </section>
+
+  </div>
+
+  <!-- ==================== 弹窗 / 提示 ==================== -->
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" id="modal-card"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-size:18px;">这个游戏需要开启 JavaScript 才能运行。</div>
+  </noscript>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
