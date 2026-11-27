@@ -238,6 +238,10 @@
   var voices = [];
   var speechSupported = typeof window.speechSynthesis !== "undefined" &&
     typeof window.SpeechSynthesisUtterance !== "undefined";
+  var AUDIO_MANIFEST = window.AUDIO_MANIFEST || {};
+  var audioCache = {};
+  var currentAudio = null;
+  var speechWarned = false;
 
   function loadVoices() {
     if (!("speechSynthesis" in window)) return;
@@ -249,10 +253,70 @@
     try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { /* ignore */ }
   }
 
-  function speak(text, rate) {
-    if (!state.settings.voice || !text) return;
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  function stopBundledAudio() {
+    if (!currentAudio) return;
     try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch (e) { /* ignore */ }
+    currentAudio = null;
+  }
+
+  // 提前加载当前题的音频，点击 🔊 时更跟手
+  function preloadBundledAudio(text) {
+    var key = String(text == null ? "" : text);
+    if (!key || audioCache[key]) return;
+    var file = AUDIO_MANIFEST[key] || AUDIO_MANIFEST[key.trim()];
+    if (!file) return;
+    try {
+      var el = new Audio(file);
+      el.preload = "auto";
+      audioCache[key] = el;
+    } catch (e) { /* ignore */ }
+  }
+
+  // 优先播放随游戏打包的 MP3：不依赖手机是否装有英文语音包，
+  // 微信 / 系统浏览器里也能正常出声。
+  function playBundledAudio(text, rate) {
+    var key = String(text == null ? "" : text);
+    var file = AUDIO_MANIFEST[key] || AUDIO_MANIFEST[key.trim()];
+    if (!file) return false;
+    try {
+      var el = audioCache[key];
+      if (!el) {
+        el = new Audio(file);
+        el.preload = "auto";
+        audioCache[key] = el;
+      }
+      stopBundledAudio();
+      try { el.currentTime = 0; } catch (e) { /* ignore */ }
+      el.playbackRate = 1;
+      el.volume = 1;
+      currentAudio = el;
+      var p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (currentAudio === el) currentAudio = null;
+          speakWithBrowser(text, rate);
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function speakWithBrowser(text, rate) {
+    if (!speechSupported) {
+      if (!speechWarned) {
+        speechWarned = true;
+        toast("当前浏览器不支持朗读，请用 Chrome 或 Safari 打开");
+      }
+      return;
+    }
+    try {
+      if (!voices.length) loadVoices();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text));
       var en = voices.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
@@ -268,7 +332,14 @@
     } catch (e) { /* ignore */ }
   }
 
+  function speak(text, rate) {
+    if (!state.settings.voice || !text) return;
+    if (playBundledAudio(text, rate)) return;
+    speakWithBrowser(text, rate);
+  }
+
   function stopSpeech() {
+    stopBundledAudio();
     try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   }
 
@@ -1473,6 +1544,7 @@
     game.ui = {};
     game.currentSpeak = q.speak || "";
     game.currentRate = q.speakRate || 0.85;
+    preloadBundledAudio(q.speak);
 
     $("#btn-speak").classList.toggle("hidden", !q.speak);
     $("#feedback").classList.add("hidden");
@@ -2464,9 +2536,10 @@
       }
     });
 
-    // 第一次交互时激活音频上下文
+    // 第一次交互时激活音频上下文，并再尝试加载一次英文语音
     document.addEventListener("pointerdown", function () {
       if (state.settings.sound) ensureAudio();
+      if (state.settings.voice) loadVoices();
     }, { once: true });
   }
 
